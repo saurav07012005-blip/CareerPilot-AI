@@ -1,8 +1,16 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
-
-if (import.meta.env.PROD && !import.meta.env.VITE_API_BASE_URL) {
-  console.warn('[CareerPilot] VITE_API_BASE_URL is not configured; defaulting to localhost fallback.');
+function resolveApiBase() {
+  const configured = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (configured) {
+    return configured.endsWith('/api/v1') ? configured : `${configured}/api/v1`;
+  }
+  if (import.meta.env.PROD) {
+    console.error('[CareerPilot] VITE_API_BASE_URL is not configured in production build.');
+    return '/api/v1';
+  }
+  return 'http://localhost:5000/api/v1';
 }
+
+const API_BASE = resolveApiBase();
 
 const TOKEN_KEY = 'cp_access_token';
 

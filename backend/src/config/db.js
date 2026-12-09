@@ -6,6 +6,12 @@ let memoryServer = null;
 
 export async function connectDatabase(uriOverride) {
   const uri = uriOverride || env.mongodbUri;
+  if (!uri) {
+    throw new Error('MONGODB_URI is not configured. Set MONGODB_URI to a valid MongoDB or MongoDB Atlas connection string.');
+  }
+  if (env.nodeEnv === 'production' && /localhost|127\.0\.0\.1/i.test(uri)) {
+    throw new Error('Refusing localhost MongoDB URI in production. Set MONGODB_URI to your MongoDB Atlas connection string.');
+  }
   mongoose.set('strictQuery', true);
 
   try {

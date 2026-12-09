@@ -1,4 +1,4 @@
-import { env } from './config/env.js';
+import { env, validateProductionEnv } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { logger } from './config/logger.js';
 import { createApp } from './app.js';
@@ -7,6 +7,7 @@ import { CodingQuestion } from './models/CodingQuestion.js';
 import { User } from './models/User.js';
 
 async function startServer() {
+  validateProductionEnv(logger);
   await connectDatabase();
 
   if (env.nodeEnv !== 'production') {

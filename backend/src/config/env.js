@@ -22,15 +22,20 @@ const toBool = (val, fallback = false) => {
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: toInt(process.env.PORT, 5000),
-  clientOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  clientOrigins: (process.env.CLIENT_ORIGIN || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'))
     .split(',')
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean),
-  mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/careerpilot_dev',
+  mongodbUri:
+    process.env.MONGODB_URI || (process.env.NODE_ENV === 'production' ? '' : 'mongodb://127.0.0.1:27017/careerpilot_dev'),
   useInMemoryDbFallback: toBool(process.env.USE_IN_MEMORY_DB_FALLBACK, false),
-  jwtSecret: process.env.JWT_SECRET || 'dev-only-insecure-jwt-secret-change-in-prod-32chars',
+  jwtSecret:
+    process.env.JWT_SECRET ||
+    (process.env.NODE_ENV === 'production' ? '' : 'dev-only-insecure-jwt-secret-change-in-prod-32chars'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '15m',
-  jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'dev-only-insecure-refresh-secret-change-in-prod',
+  jwtRefreshSecret:
+    process.env.JWT_REFRESH_SECRET ||
+    (process.env.NODE_ENV === 'production' ? '' : 'dev-only-insecure-refresh-secret-change-in-prod'),
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   cookieSecure: toBool(process.env.COOKIE_SECURE, process.env.NODE_ENV === 'production'),
   get uploadDir() {
@@ -73,4 +78,36 @@ export function isJudge0Configured() {
 
 export function isJobApiConfigured() {
   return Boolean(env.jobApiProvider && env.jobApiUrl);
+}
+
+/**
+ * Validates required production environment configuration before booting server.
+ * Prevents insecure fallback defaults or accidental localhost MongoDB connections in production.
+ */
+export function validateProductionEnv(log = console) {
+  if (env.nodeEnv !== 'production') return;
+
+  const missing = [];
+  if (!env.mongodbUri) {
+    missing.push('MONGODB_URI (must be your MongoDB Atlas SRV connection string)');
+  } else if (/localhost|127\.0\.0\.1/i.test(env.mongodbUri)) {
+    throw new Error(
+      'Invalid MONGODB_URI for production: localhost / 127.0.0.1 cannot be used in production. Configure your MongoDB Atlas connection string.'
+    );
+  }
+
+  if (!env.jwtSecret || env.jwtSecret.startsWith('dev-only-insecure') || env.jwtSecret.length < 16) {
+    missing.push('JWT_SECRET (min 16 characters)');
+  }
+  if (!env.jwtRefreshSecret || env.jwtRefreshSecret.startsWith('dev-only-insecure') || env.jwtRefreshSecret.length < 16) {
+    missing.push('JWT_REFRESH_SECRET (min 16 characters)');
+  }
+
+  if (missing.length > 0) {
+    throw new Error(`Missing or insecure required production environment variables: ${missing.join(', ')}`);
+  }
+
+  if (env.clientOrigins.length === 0 || env.clientOrigins.some((o) => /localhost|127\.0\.0\.1/i.test(o))) {
+    log.warn('CLIENT_ORIGIN is unset or still references localhost; set CLIENT_ORIGIN to your deployed Vercel frontend URL.');
+  }
 }

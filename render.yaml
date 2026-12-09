@@ -13,9 +13,9 @@ services:
         value: "true"
       - key: USE_IN_MEMORY_DB_FALLBACK
         value: "false"
-      - key: CLIENT_ORIGIN
-        sync: false
       - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_ORIGIN
         sync: false
       - key: JWT_SECRET
         generateValue: true
@@ -26,4 +26,16 @@ services:
       - key: ADMIN_SEED_PASSWORD
         sync: false
       - key: GEMINI_API_KEY
-        sync: false
+        value: ""
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: JUDGE0_API_URL
+        value: ""
+      - key: JUDGE0_API_KEY
+        value: ""
+      - key: SMTP_HOST
+        value: ""
+      - key: SMTP_USER
+        value: ""
+      - key: SMTP_PASS
+        value: ""

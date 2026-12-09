@@ -20,6 +20,7 @@ backend/dist/
 # Private uploads, temp files & logs
 uploads/
 backend/uploads/
+.mongodb-data/
 tmp/
 temp/
 *.log

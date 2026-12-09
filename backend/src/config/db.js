@@ -16,7 +16,8 @@ export async function connectDatabase(uriOverride) {
     logger.info('Connected to MongoDB', { host: mongoose.connection.host, db: mongoose.connection.name });
     return mongoose.connection;
   } catch (err) {
-    if (env.useInMemoryDbFallback && env.nodeEnv !== 'production') {
+    const isAtlasUri = String(uri || '').startsWith('mongodb+srv://');
+    if (env.useInMemoryDbFallback && env.nodeEnv !== 'production' && !isAtlasUri) {
       logger.warn('Primary MongoDB unavailable; starting in-memory MongoDB fallback', { reason: err.message });
       const { MongoMemoryServer } = await import('mongodb-memory-server');
       memoryServer = await MongoMemoryServer.create();
@@ -25,7 +26,7 @@ export async function connectDatabase(uriOverride) {
       logger.info('Connected to in-memory MongoDB fallback', { db: mongoose.connection.name });
       return mongoose.connection;
     }
-    logger.error('MongoDB connection failed', { error: err.message });
+    logger.error('MongoDB connection failed (in-memory fallback disabled)', { error: err.message });
     throw err;
   }
 }

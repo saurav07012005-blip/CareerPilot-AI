@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: careerpilot-ai-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: USE_IN_MEMORY_DB_FALLBACK
+        value: "false"
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ADMIN_SEED_EMAIL
+        value: admin@careerpilot.local
+      - key: ADMIN_SEED_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
